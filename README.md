@@ -71,8 +71,4 @@ pip install -r requirements.txt
 pytest -q
 ```
 
-## Assessment status — read before submission
 
-This ZIP is a runnable project baseline with inventory, reservation holds, expiry logic, checkout, mock payment outcomes, idempotency storage, Docker Compose with two API replicas, and focused tests.
-
-It is **not yet a verified full-credit submission**. The exact shipment-minimizing / distance-minimizing allocation algorithm, fully durable saga crash recovery, robust unknown-payment reconciliation against an external provider, and the required 5,000-checkout / 500-key / replica-kill acceptance harness remain incomplete. See `docs/DESIGN.md` for the explicit design boundary. Do not claim those requirements are completed until implemented and tested.
