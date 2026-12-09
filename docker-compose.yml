@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: inventory_user
+      POSTGRES_PASSWORD: inventory_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory_user -d inventory_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api1:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://inventory_user:inventory_password@db:5432/inventory_db
+      RESERVATION_TTL_SECONDS: 300
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  api2:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://inventory_user:inventory_password@db:5432/inventory_db
+      RESERVATION_TTL_SECONDS: 300
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8001:8000"
+
+  expiry-worker:
+    build: .
+    command: ["python", "-m", "app.workers.expiry_worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://inventory_user:inventory_password@db:5432/inventory_db
+      RESERVATION_TTL_SECONDS: 300
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
